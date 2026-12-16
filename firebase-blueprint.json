@@ -1,0 +1,301 @@
+{
+  "entities": {
+    "UserPrivate": {
+      "title": "UserPrivate",
+      "description": "Private user account record storing verified Gmail identity and preferences.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "minLength": 5, "maxLength": 254 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "about": { "type": "string", "minLength": 0, "maxLength": 160 },
+        "photoUrl": { "type": "string", "minLength": 0, "maxLength": 1024 },
+        "privacyLastSeen": { "type": "string", "enum": ["everyone", "contacts", "nobody"] },
+        "privacyReadReceipts": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "privacyLastSeen", "privacyReadReceipts", "createdAt", "updatedAt"]
+    },
+    "DirectoryProfile": {
+      "title": "DirectoryProfile",
+      "description": "Non-PII public profile visible to verified ChatMe users for sending contact requests.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "about": { "type": "string", "minLength": 0, "maxLength": 160 },
+        "photoUrl": { "type": "string", "minLength": 0, "maxLength": 1024 },
+        "discoverable": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "discoverable", "updatedAt"]
+    },
+    "ContactRequest": {
+      "title": "ContactRequest",
+      "description": "1-to-1 friend/contact request between two registered ChatMe users.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "participantIds": { "type": "array" },
+        "fromUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "toUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fromName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "fromAbout": { "type": "string", "minLength": 0, "maxLength": 160 },
+        "fromPhotoUrl": { "type": "string", "minLength": 0, "maxLength": 1024 },
+        "toName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "toAbout": { "type": "string", "minLength": 0, "maxLength": 160 },
+        "toPhotoUrl": { "type": "string", "minLength": 0, "maxLength": 1024 },
+        "status": { "type": "string", "enum": ["PENDING", "ACCEPTED", "DECLINED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "participantIds", "fromUid", "toUid", "fromName", "toName", "status", "createdAt", "updatedAt"]
+    },
+    "EmailIndex": {
+      "title": "EmailIndex",
+      "description": "Salted SHA-256 email lookup entry without exposing raw email PII.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "about": { "type": "string", "minLength": 0, "maxLength": 160 },
+        "photoUrl": { "type": "string", "minLength": 0, "maxLength": 1024 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "updatedAt"]
+    },
+    "UserContact": {
+      "title": "UserContact",
+      "description": "Saved contact inside a user's private contact list.",
+      "type": "object",
+      "properties": {
+        "contactUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "email": { "type": "string", "minLength": 0, "maxLength": 254 },
+        "about": { "type": "string", "minLength": 0, "maxLength": 160 },
+        "photoUrl": { "type": "string", "minLength": 0, "maxLength": 1024 },
+        "addedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["contactUid", "displayName", "addedAt"]
+    },
+    "UserDevice": {
+      "title": "UserDevice",
+      "description": "Registered device with FCM push token metadata.",
+      "type": "object",
+      "properties": {
+        "deviceId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "deviceName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "platform": { "type": "string", "enum": ["ANDROID", "IOS", "WEB"] },
+        "fcmToken": { "type": "string", "minLength": 0, "maxLength": 512 },
+        "lastActiveAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["deviceId", "userId", "deviceName", "platform", "lastActiveAt", "createdAt"]
+    },
+    "PresenceStatus": {
+      "title": "PresenceStatus",
+      "description": "Live online and last-seen indicator for a user.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "online": { "type": "boolean" },
+        "lastSeenAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "online", "lastSeenAt", "updatedAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "One-to-one direct conversation metadata with per-participant unread and received counts.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["DIRECT"] },
+        "participantIds": { "type": "array" },
+        "lastMessageText": { "type": "string", "minLength": 0, "maxLength": 4000 },
+        "lastMessageSenderId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "lastMessageAt": { "type": "string", "format": "date-time" },
+        "unreadCounts": { "type": "object" },
+        "receivedCounts": { "type": "object" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "type", "participantIds", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "One-to-one chat message supporting rich media metadata, replies, forwarding, reactions, edits, and deletions.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "clientMsgId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "conversationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderDeviceId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["TEXT", "IMAGE", "VIDEO", "DOCUMENT", "VOICE"] },
+        "body": { "type": "string", "minLength": 0, "maxLength": 4000 },
+        "attachmentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "mediaName": { "type": "string", "minLength": 0, "maxLength": 200 },
+        "mediaMime": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "mediaSize": { "type": "number" },
+        "mediaOriginalSize": { "type": "number" },
+        "mediaDurationSec": { "type": "number" },
+        "replyTo": { "type": "object" },
+        "forwarded": { "type": "boolean" },
+        "reactions": { "type": "object" },
+        "editedAt": { "type": "string", "format": "date-time" },
+        "deletedFor": { "type": "array" },
+        "deletedForEveryone": { "type": "boolean" },
+        "encryptionVersion": { "type": "number" },
+        "status": { "type": "string", "enum": ["SENT", "DELIVERED", "READ"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "deliveredAt": { "type": "string", "format": "date-time" },
+        "readAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "clientMsgId", "conversationId", "senderId", "senderDeviceId", "type", "body", "encryptionVersion", "status", "createdAt"]
+    },
+    "MessageAttachment": {
+      "title": "MessageAttachment",
+      "description": "Write-once media payload manifest (inline or chunked for uncompressed originals).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "conversationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "mimeType": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "fileName": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "dataUrl": { "type": "string", "minLength": 0, "maxLength": 750000 },
+        "chunkCount": { "type": "number" },
+        "byteSize": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "conversationId", "senderId", "mimeType", "fileName", "dataUrl", "byteSize", "createdAt"]
+    },
+    "AttachmentChunk": {
+      "title": "AttachmentChunk",
+      "description": "Ordered slice of a large uncompressed media attachment.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "attachmentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "conversationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "chunkIndex": { "type": "number" },
+        "data": { "type": "string", "minLength": 1, "maxLength": 600000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "attachmentId", "conversationId", "senderId", "chunkIndex", "data", "createdAt"]
+    },
+    "TypingIndicator": {
+      "title": "TypingIndicator",
+      "description": "Real-time typing state for a participant in a conversation.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "isTyping": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "isTyping", "updatedAt"]
+    },
+    "CallSession": {
+      "title": "CallSession",
+      "description": "1-to-1 WebRTC voice/video call signaling session.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "conversationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "participantIds": { "type": "array" },
+        "callerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "callerName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "callerPhotoUrl": { "type": "string", "minLength": 0, "maxLength": 1024 },
+        "calleeUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "calleeName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "calleePhotoUrl": { "type": "string", "minLength": 0, "maxLength": 1024 },
+        "callType": { "type": "string", "enum": ["AUDIO", "VIDEO"] },
+        "status": { "type": "string", "enum": ["RINGING", "CONNECTED", "ENDED", "DECLINED", "MISSED"] },
+        "offer": { "type": "object" },
+        "answer": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "endedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "conversationId", "participantIds", "callerUid", "calleeUid", "callerName", "calleeName", "callType", "status", "createdAt", "updatedAt"]
+    },
+    "CallCandidate": {
+      "title": "CallCandidate",
+      "description": "WebRTC ICE candidate exchanged between call participants.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "callId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "candidate": { "type": "string", "minLength": 1, "maxLength": 4096 },
+        "sdpMid": { "type": "string", "minLength": 0, "maxLength": 64 },
+        "sdpMLineIndex": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "callId", "senderId", "candidate", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserPrivate" },
+      "description": "Owner-only user profile and privacy preferences."
+    },
+    "/directory/{userId}": {
+      "schema": { "$ref": "#/entities/DirectoryProfile" },
+      "description": "Discoverable non-PII profiles of registered ChatMe users."
+    },
+    "/contactRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/ContactRequest" },
+      "description": "Pending, accepted, or declined contact requests restricted to the 2 participant UIDs."
+    },
+    "/emailIndex/{emailHash}": {
+      "schema": { "$ref": "#/entities/EmailIndex" },
+      "description": "Exact-hash lookup index for Gmail contact discovery without exposing PII."
+    },
+    "/users/{userId}/contacts/{contactUid}": {
+      "schema": { "$ref": "#/entities/UserContact" },
+      "description": "Owner-only saved contacts."
+    },
+    "/users/{userId}/devices/{deviceId}": {
+      "schema": { "$ref": "#/entities/UserDevice" },
+      "description": "Owner-only device and FCM token registrations."
+    },
+    "/presence/{userId}": {
+      "schema": { "$ref": "#/entities/PresenceStatus" },
+      "description": "Online and last-seen status readable by exact UID for authenticated users."
+    },
+    "/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "1-to-1 conversations restricted to the 2 participant UIDs."
+    },
+    "/conversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/Message" },
+      "description": "Messages belonging to a conversation, gated by parent participant membership."
+    },
+    "/conversations/{conversationId}/attachments/{attachmentId}": {
+      "schema": { "$ref": "#/entities/MessageAttachment" },
+      "description": "Write-once media attachment manifest gated by parent conversation membership."
+    },
+    "/conversations/{conversationId}/attachments/{attachmentId}/chunks/{chunkId}": {
+      "schema": { "$ref": "#/entities/AttachmentChunk" },
+      "description": "Write-once attachment chunks for uncompressed original photos and large media."
+    },
+    "/conversations/{conversationId}/typing/{userId}": {
+      "schema": { "$ref": "#/entities/TypingIndicator" },
+      "description": "Real-time typing indicator per participant in a conversation."
+    },
+    "/calls/{callId}": {
+      "schema": { "$ref": "#/entities/CallSession" },
+      "description": "1-to-1 WebRTC call signaling sessions restricted to the 2 participant UIDs."
+    },
+    "/calls/{callId}/candidates/{candidateId}": {
+      "schema": { "$ref": "#/entities/CallCandidate" },
+      "description": "WebRTC ICE candidates belonging to a call session."
+    }
+  }
+}
